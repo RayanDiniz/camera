@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Câmera da ZinidTech: fotos com filtros, scanner de documentos em PDF e leitor de QR code, tudo no aparelho.">
+  <title>Câmera ZinidTech</title>
+  <link rel="icon" href="./icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/zt-apps.css">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="camera" id="tela">
+    <!-- Barra de cima: lanterna, grade, temporizador e menu -->
+    <header class="topo">
+      <button class="zt-icone-botao" id="lanterna" type="button" aria-label="Lanterna" aria-pressed="false" hidden></button>
+      <button class="zt-icone-botao" id="grade" type="button" aria-label="Grade" aria-pressed="false"></button>
+      <button class="zt-icone-botao temporizador" id="temporizador" type="button" aria-label="Temporizador desligado"><span id="temporizador-valor"></span></button>
+      <span class="espaco"></span>
+      <div class="menu-caixa">
+        <button class="zt-icone-botao" id="abrir-menu" type="button" aria-label="Mais opções" aria-haspopup="true" aria-expanded="false"></button>
+        <div class="menu" id="menu" role="menu" hidden>
+          <button type="button" role="menuitem" id="abrir-imagem"></button>
+          <a role="menuitem" id="privacidade" href="./politica-de-privacidade.html"></a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Visor -->
+    <div class="visor" id="visor">
+      <video id="video" playsinline muted autoplay aria-label="Imagem da câmera"></video>
+      <div class="linhas-grade" id="linhas-grade" hidden></div>
+      <div class="moldura moldura-qr" id="moldura-qr" hidden><span></span></div>
+      <div class="moldura moldura-doc" id="moldura-doc" hidden></div>
+      <div class="contagem" id="contagem" hidden aria-live="assertive"></div>
+      <div class="clarao" id="clarao"></div>
+      <div class="sem-camera" id="sem-camera" hidden>
+        <strong id="sem-camera-titulo">Sem acesso à câmera</strong>
+        <p id="sem-camera-texto">Permita o acesso à câmera para tirar fotos, escanear documentos e ler QR codes.</p>
+        <div class="acoes">
+          <button class="zt-botao zt-botao--principal" id="tentar-camera" type="button">Tentar de novo</button>
+          <button class="zt-botao" id="sem-camera-imagem" type="button">Abrir imagem</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros (modo Foto) e dicas -->
+    <div class="faixa-filtros" id="faixa-filtros" role="radiogroup" aria-label="Filtro"></div>
+    <p class="dica" id="dica" aria-live="polite"></p>
+
+    <!-- Modos -->
+    <nav class="modos" id="modos" role="tablist" aria-label="Modo">
+      <button type="button" role="tab" data-modo="foto" aria-selected="true">Foto</button>
+      <button type="button" role="tab" data-modo="documento" aria-selected="false">Documento</button>
+      <button type="button" role="tab" data-modo="qr" aria-selected="false">QR code</button>
+    </nav>
+
+    <!-- Controles de baixo -->
+    <div class="controles">
+      <button class="lateral" id="paginas" type="button" aria-label="Páginas escaneadas" hidden><span id="paginas-numero">0</span></button>
+      <span class="lateral" id="lateral-vazio" aria-hidden="true"></span>
+      <button class="obturador" id="obturador" type="button" aria-label="Tirar foto"><span></span></button>
+      <button class="lateral zt-icone-botao" id="trocar" type="button" aria-label="Trocar de câmera"></button>
+    </div>
+  </div>
+
+  <input type="file" id="arquivo" accept="image/*" hidden>
+
+  <!-- Foto tirada: filtros e salvar -->
+  <section class="painel" id="painel-foto" hidden aria-labelledby="titulo-foto">
+    <header class="zt-barra painel-barra">
+      <button class="zt-icone-botao" id="fechar-foto" type="button" aria-label="Descartar foto"></button>
+      <h2 id="titulo-foto">Foto</h2>
+    </header>
+    <div class="palco"><canvas id="foto-canvas" aria-label="Foto tirada"></canvas></div>
+    <div class="faixa-filtros" id="foto-filtros" role="radiogroup" aria-label="Filtro da foto"></div>
+    <footer class="rodape">
+      <button class="zt-botao" id="descartar-foto" type="button">Descartar</button>
+      <button class="zt-botao zt-botao--principal" id="salvar-foto" type="button">Salvar</button>
+    </footer>
+  </section>
+
+  <!-- Documento: ajustar bordas e realce -->
+  <section class="painel" id="painel-ajuste" hidden aria-labelledby="titulo-ajuste">
+    <header class="zt-barra painel-barra">
+      <button class="zt-icone-botao" id="fechar-ajuste" type="button" aria-label="Descartar página"></button>
+      <h2 id="titulo-ajuste">Ajustar bordas</h2>
+      <button class="zt-icone-botao" id="girar" type="button" aria-label="Girar página" hidden></button>
+    </header>
+    <div class="palco" id="palco-ajuste">
+      <div class="quadro" id="quadro">
+        <canvas id="ajuste-canvas"></canvas>
+        <svg class="contorno" id="contorno" aria-hidden="true"><polygon id="contorno-poligono"></polygon></svg>
+        <button class="canto" type="button" data-canto="0" aria-label="Canto de cima, à esquerda"></button>
+        <button class="canto" type="button" data-canto="1" aria-label="Canto de cima, à direita"></button>
+        <button class="canto" type="button" data-canto="2" aria-label="Canto de baixo, à direita"></button>
+        <button class="canto" type="button" data-canto="3" aria-label="Canto de baixo, à esquerda"></button>
+      </div>
+    </div>
+    <div class="faixa-filtros" id="realces" role="radiogroup" aria-label="Realce" hidden></div>
+    <footer class="rodape">
+      <button class="zt-botao" id="voltar-ajuste" type="button">Refazer</button>
+      <button class="zt-botao zt-botao--principal" id="confirmar-ajuste" type="button">Continuar</button>
+    </footer>
+  </section>
+
+  <!-- Documento: páginas e PDF -->
+  <section class="painel" id="painel-paginas" hidden aria-labelledby="titulo-paginas">
+    <header class="zt-barra painel-barra">
+      <button class="zt-icone-botao" id="fechar-paginas" type="button" aria-label="Voltar para a câmera"></button>
+      <h2 id="titulo-paginas">Páginas</h2>
+    </header>
+    <div class="zt-conteudo"><ol class="lista-paginas" id="lista-paginas"></ol></div>
+    <footer class="rodape">
+      <button class="zt-botao" id="mais-paginas" type="button">Mais páginas</button>
+      <button class="zt-botao zt-botao--principal" id="salvar-pdf" type="button">Salvar PDF</button>
+    </footer>
+  </section>
+
+  <!-- QR code lido -->
+  <section class="folha-qr" id="painel-qr" hidden aria-labelledby="qr-tipo" role="dialog">
+    <div class="folha-corpo">
+      <p class="zt-rotulo" id="qr-tipo">Texto</p>
+      <div class="qr-detalhes" id="qr-detalhes"></div>
+      <div class="qr-acoes" id="qr-acoes"></div>
+      <button class="zt-botao zt-botao--texto" id="qr-outro" type="button">Ler outro</button>
+    </div>
+  </section>
+
+  <script src="./js/zt-comum.js"></script>
+  <script src="./js/vendor/jsQR.js"></script>
+  <script src="./js/filtros.js"></script>
+  <script src="./js/qr.js"></script>
+  <script src="./js/documento.js"></script>
+  <script src="./js/pdf.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RayanDiniz/camera/releases/latest/download/Camera-Android.apk"><img src="https://img.shields.io/badge/Android-baixar%20APK-101114?style=flat-square&logo=android&logoColor=3DDC84" alt="Android"></a>
+  <a href="https://github.com/RayanDiniz/camera/releases/download/teste-atual/Camera-Android-teste.apk"><img src="https://img.shields.io/badge/Android-baixar%20APK-101114?style=flat-square&logo=android&logoColor=3DDC84" alt="Android"></a>
   <a href="https://github.com/RayanDiniz/camera/releases/latest/download/Camera-Windows-Instalador.exe"><img src="https://img.shields.io/badge/Windows-baixar-101114?style=flat-square&logo=windows&logoColor=white" alt="Windows"></a>
   <a href="https://github.com/RayanDiniz/camera/releases/latest/download/Camera-Linux.AppImage"><img src="https://img.shields.io/badge/Linux-baixar-101114?style=flat-square&logo=linux&logoColor=white" alt="Linux"></a>
 </p>
@@ -27,9 +27,12 @@ e as versões antigas continuam na **[lista de versões](https://github.com/Raya
 | Plataforma | Download |
 |---|---|
 | 🌐 Web | quando o site for criado na Netlify (o navegador só libera a câmera em páginas `https`) |
-| 🤖 Android | [Camera-Android.apk](https://github.com/RayanDiniz/camera/releases/latest/download/Camera-Android.apk) |
+| 🤖 Android | [APK de teste mais novo](https://github.com/RayanDiniz/camera/releases/download/teste-atual/Camera-Android-teste.apk) |
 | 🪟 Windows | [Instalador](https://github.com/RayanDiniz/camera/releases/latest/download/Camera-Windows-Instalador.exe) · [Portátil, sem instalar](https://github.com/RayanDiniz/camera/releases/latest/download/Camera-Windows-Portatil.exe) |
 | 🐧 Linux | [AppImage](https://github.com/RayanDiniz/camera/releases/latest/download/Camera-Linux.AppImage) · [.deb (Debian, Ubuntu, Mint)](https://github.com/RayanDiniz/camera/releases/latest/download/Camera-Linux.deb) |
+
+O APK do Android é sempre o teste mais novo da `main` (atualizado a cada mudança, sem precisar lançar versão).
+Os instaláveis de Windows e Linux saem na versão oficial mais nova; veja [docs/VERSOES.md](docs/VERSOES.md).
 
 No Android, permita instalar apps desta fonte quando o celular pedir. No Windows, se aparecer o aviso do SmartScreen,
 clique em **Mais informações** e depois em **Executar assim mesmo**.
